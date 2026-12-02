@@ -106,6 +106,7 @@ describe("fetchWeather", () => {
     expect(weather.daily.temperature_2m_max).toHaveLength(7);
     expect(weather.daily.temperature_2m_min).toHaveLength(7);
     expect(weather.daily.weather_code).toHaveLength(7);
+    expect(new Set(weather.daily.time).size).toBe(7);
 
     const url = new URL(fetchMock.mock.calls[0][0] as string);
     expect(url.searchParams.get("daily")).toBe(
