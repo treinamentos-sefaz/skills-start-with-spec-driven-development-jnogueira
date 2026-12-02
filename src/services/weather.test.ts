@@ -71,6 +71,51 @@ describe("fetchWeather", () => {
     expect(url.searchParams.get("timezone")).toBe("auto");
   });
 
+  it("CA5.1-CA5.3: solicita e retorna sete dias com máxima, mínima e código WMO", async () => {
+    const current = {
+      temperature_2m: 24,
+      apparent_temperature: 25,
+      weather_code: 1,
+      wind_speed_10m: 10,
+      relative_humidity_2m: 62,
+    };
+    const daily = {
+      time: [
+        "2026-08-01",
+        "2026-08-02",
+        "2026-08-03",
+        "2026-08-04",
+        "2026-08-05",
+        "2026-08-06",
+        "2026-08-07",
+      ],
+      temperature_2m_max: [28, 27, 26, 25, 29, 30, 31],
+      temperature_2m_min: [18, 17, 16, 15, 19, 20, 21],
+      weather_code: [0, 1, 3, 45, 61, 80, 95],
+    };
+    const fetchMock = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValue(
+        new Response(JSON.stringify({ current, daily }), { status: 200 }),
+      );
+
+    const weather = await fetchWeather(location);
+
+    expect(weather).toEqual({ location, current, daily });
+    expect(weather.daily.time).toHaveLength(7);
+    expect(weather.daily.temperature_2m_max).toHaveLength(7);
+    expect(weather.daily.temperature_2m_min).toHaveLength(7);
+    expect(weather.daily.weather_code).toHaveLength(7);
+
+    const url = new URL(fetchMock.mock.calls[0][0] as string);
+    expect(url.searchParams.get("daily")).toBe(
+      "temperature_2m_max,temperature_2m_min,weather_code",
+    );
+    expect(url.searchParams.get("forecast_days")).toBe("7");
+    expect(url.searchParams.get("timezone")).toBe("auto");
+    expect(url.searchParams.get("current")).toContain("temperature_2m");
+  });
+
   it("CA2.6: informa o status quando a consulta do clima falha", async () => {
     vi.spyOn(globalThis, "fetch").mockResolvedValue(
       new Response("", { status: 500 }),

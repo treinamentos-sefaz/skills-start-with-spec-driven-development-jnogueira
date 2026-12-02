@@ -24,6 +24,20 @@ const weather: WeatherData = {
     wind_speed_10m: 10,
     relative_humidity_2m: 62,
   },
+  daily: {
+    time: [
+      "2026-08-01",
+      "2026-08-02",
+      "2026-08-03",
+      "2026-08-04",
+      "2026-08-05",
+      "2026-08-06",
+      "2026-08-07",
+    ],
+    temperature_2m_max: [28, 27, 26, 25, 29, 30, 31],
+    temperature_2m_min: [18, 17, 16, 15, 19, 20, 21],
+    weather_code: [0, 1, 3, 45, 61, 80, 95],
+  },
 };
 
 describe("useWeather", () => {
